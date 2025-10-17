@@ -1,0 +1,43 @@
+# Source files
+src/
+tests/
+scripts/
+
+# Configuration files
+tsconfig*.json
+vitest.config.ts
+.gitignore
+.editorconfig
+
+# Development files
+node_modules/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Test files
+test-*.ts
+*.test.ts
+*.spec.ts
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation (keep README.md and LICENSE)
+docs/
+
+# Build artifacts (keep dist/)
+*.map.js
+*.map.cjs
+
+# Misc
+.env
+.env.*
