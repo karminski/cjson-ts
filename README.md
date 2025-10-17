@@ -448,4 +448,32 @@ For complete API documentation, see the [API Documentation](./docs/API.md).
 
 ## Examples
 
-See the [examples](./examples) directory for more usage examples.
+查看 [examples](./examples) 目录获取更多实际使用示例：
+
+- **01-basic-parsing.ts** - 基本的 JSON 解析
+- **02-building-json.ts** - 从零构建 JSON 对象
+- **03-manipulating-json.ts** - 修改和操作 JSON 数据
+- **04-error-handling.ts** - 错误处理和验证
+- **05-json-pointer.ts** - 使用 JSON Pointer (RFC 6901)
+- **06-json-patch.ts** - 使用 JSON Patch (RFC 6902)
+- **07-json-merge-patch.ts** - 使用 JSON Merge Patch (RFC 7386)
+- **08-type-guards.ts** - 类型安全的 JSON 操作
+- **browser-example.html** - 浏览器中的交互式示例
+
+### 运行示例
+
+```bash
+# 使用 tsx (推荐)
+npm install -g tsx
+tsx examples/01-basic-parsing.ts
+
+# 或使用 ts-node
+npm install -g ts-node
+ts-node examples/01-basic-parsing.ts
+
+# 或使用辅助脚本
+node examples/run-example.js 1
+node examples/run-example.js all  # 运行所有示例
+```
+
+查看 [examples/README.md](./examples/README.md) 了解更多运行方式。

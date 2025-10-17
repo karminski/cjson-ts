@@ -2,6 +2,7 @@
 src/
 tests/
 scripts/
+examples/
 
 # Configuration files
 tsconfig*.json

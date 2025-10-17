@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cJSON-TS 浏览器示例</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .example {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .example h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            color: #48bb78;
+        }
+        
+        .error {
+            color: #f56565;
+        }
+        
+        .info {
+            color: #4299e1;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 cJSON-TS 浏览器示例</h1>
+            <p>在浏览器中体验强大的 JSON 处理能力</p>
+        </header>
+        
+        <div class="content">
+            <!-- 示例 1: JSON 解析 -->
+            <div class="section">
+                <h2>📝 示例 1: JSON 解析</h2>
+                <div class="example">
+                    <h3>解析 JSON 字符串</h3>
+                    <div class="input-group">
+                        <label>输入 JSON:</label>
+                        <textarea id="parseInput">{"name": "张三", "age": 25, "hobbies": ["阅读", "游泳"]}</textarea>
+                    </div>
+                    <button onclick="parseExample()">解析</button>
+                    <div id="parseOutput" class="output"></div>
+                </div>
+            </div>
+            
+            <!-- 示例 2: 构建 JSON -->
+            <div class="section">
+                <h2>🔨 示例 2: 构建 JSON</h2>
+                <div class="example">
+                    <h3>从零构建 JSON 对象</h3>
+                    <button onclick="buildExample()">构建示例对象</button>
+                    <div id="buildOutput" class="output"></div>
+                </div>
+            </div>
+            
+            <!-- 示例 3: JSON Pointer -->
+            <div class="section">
+                <h2>🎯 示例 3: JSON Pointer</h2>
+                <div class="example">
+                    <h3>使用 JSON Pointer 访问数据</h3>
+                    <div class="input-group">
+                        <label>JSON 文档:</label>
+                        <textarea id="pointerDoc">{"user": {"name": "李四", "address": {"city": "北京"}}}</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Pointer 路径 (例如: /user/name):</label>
+                        <input type="text" id="pointerPath" value="/user/address/city">
+                    </div>
+                    <button onclick="pointerExample()">获取值</button>
+                    <div id="pointerOutput" class="output"></div>
+                </div>
+            </div>
+            
+            <!-- 示例 4: JSON Patch -->
+            <div class="section">
+                <h2>🔧 示例 4: JSON Patch</h2>
+                <div class="example">
+                    <h3>应用 JSON Patch 修改文档</h3>
+                    <div class="grid">
+                        <div class="input-group">
+                            <label>原始文档:</label>
+                            <textarea id="patchDoc">{"name": "产品A", "price": 100}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>Patch 操作:</label>
+                            <textarea id="patchOps">[{"op": "replace", "path": "/price", "value": 120}, {"op": "add", "path": "/discount", "value": 0.1}]</textarea>
+                        </div>
+                    </div>
+                    <button onclick="patchExample()">应用 Patch</button>
+                    <div id="patchOutput" class="output"></div>
+                </div>
+            </div>
+            
+            <!-- 示例 5: 实时编辑器 -->
+            <div class="section">
+                <h2>✏️ 示例 5: 实时 JSON 格式化</h2>
+                <div class="example">
+                    <h3>输入 JSON 自动格式化</h3>
+                    <div class="input-group">
+                        <label>输入 JSON (会自动格式化):</label>
+                        <textarea id="formatInput" oninput="formatExample()">{"a":1,"b":{"c":2,"d":[3,4,5]}}</textarea>
+                    </div>
+                    <div id="formatOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>cJSON-TS - TypeScript JSON 处理库 | MIT License</p>
+        </footer>
+    </div>
+
+    <!-- 加载 cJSON-TS UMD 构建 -->
+    <script src="../dist/index.umd.js"></script>
+    
+    <script>
+        // 示例 1: 解析 JSON
+        function parseExample() {
+            const input = document.getElementById('parseInput').value;
+            const output = document.getElementById('parseOutput');
+            
+            try {
+                const result = cJSON.parse(input);
+                
+                if (result.value) {
+                    output.innerHTML = `<span class="success">✓ 解析成功!</span>\n\n`;
+                    output.innerHTML += `<span class="info">格式化输出:</span>\n`;
+                    output.innerHTML += cJSON.print(result.value, { format: true });
+                } else {
+                    output.innerHTML = `<span class="error">✗ 解析失败</span>\n\n`;
+                    output.innerHTML += `错误: ${result.error.message}\n`;
+                    output.innerHTML += `位置: ${result.error.position}\n`;
+                    output.innerHTML += `上下文: ${result.error.context}`;
+                }
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ 发生错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 示例 2: 构建 JSON
+        function buildExample() {
+            const output = document.getElementById('buildOutput');
+            
+            try {
+                // 创建用户对象
+                const user = cJSON.createObject();
+                cJSON.addStringToObject(user, 'name', '王五');
+                cJSON.addNumberToObject(user, 'age', 28);
+                cJSON.addBoolToObject(user, 'isActive', true);
+                
+                // 创建爱好数组
+                const hobbies = cJSON.createArray();
+                cJSON.addItemToArray(hobbies, cJSON.createString('编程'));
+                cJSON.addItemToArray(hobbies, cJSON.createString('阅读'));
+                cJSON.addItemToArray(hobbies, cJSON.createString('旅游'));
+                
+                cJSON.addItemToObject(user, 'hobbies', hobbies);
+                
+                // 创建地址对象
+                const address = cJSON.createObject();
+                cJSON.addStringToObject(address, 'city', '上海');
+                cJSON.addStringToObject(address, 'street', '南京路100号');
+                
+                cJSON.addItemToObject(user, 'address', address);
+                
+                output.innerHTML = `<span class="success">✓ 构建成功!</span>\n\n`;
+                output.innerHTML += cJSON.print(user, { format: true });
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ 发生错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 示例 3: JSON Pointer
+        function pointerExample() {
+            const docInput = document.getElementById('pointerDoc').value;
+            const path = document.getElementById('pointerPath').value;
+            const output = document.getElementById('pointerOutput');
+            
+            try {
+                const result = cJSON.parse(docInput);
+                
+                if (!result.value) {
+                    output.innerHTML = `<span class="error">✗ 文档解析失败</span>`;
+                    return;
+                }
+                
+                const value = cJSON.getPointer(result.value, path);
+                
+                if (value) {
+                    output.innerHTML = `<span class="success">✓ 找到值!</span>\n\n`;
+                    output.innerHTML += `路径: ${path}\n`;
+                    output.innerHTML += `值: ${cJSON.print(value)}`;
+                } else {
+                    output.innerHTML = `<span class="error">✗ 路径不存在: ${path}</span>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ 发生错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 示例 4: JSON Patch
+        function patchExample() {
+            const docInput = document.getElementById('patchDoc').value;
+            const patchInput = document.getElementById('patchOps').value;
+            const output = document.getElementById('patchOutput');
+            
+            try {
+                const docResult = cJSON.parse(docInput);
+                const patchResult = cJSON.parse(patchInput);
+                
+                if (!docResult.value || !patchResult.value) {
+                    output.innerHTML = `<span class="error">✗ 解析失败</span>`;
+                    return;
+                }
+                
+                output.innerHTML = `<span class="info">原始文档:</span>\n`;
+                output.innerHTML += cJSON.print(docResult.value, { format: true });
+                output.innerHTML += `\n\n<span class="info">应用 Patch...</span>\n\n`;
+                
+                const result = cJSON.applyPatches(docResult.value, patchResult.value);
+                
+                if (result.success && result.result) {
+                    output.innerHTML += `<span class="success">✓ Patch 应用成功!</span>\n\n`;
+                    output.innerHTML += `<span class="info">修改后:</span>\n`;
+                    output.innerHTML += cJSON.print(result.result, { format: true });
+                } else {
+                    output.innerHTML += `<span class="error">✗ Patch 应用失败: ${result.error}</span>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ 发生错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 示例 5: 实时格式化
+        function formatExample() {
+            const input = document.getElementById('formatInput').value;
+            const output = document.getElementById('formatOutput');
+            
+            if (!input.trim()) {
+                output.innerHTML = '<span class="info">等待输入...</span>';
+                return;
+            }
+            
+            try {
+                const result = cJSON.parse(input);
+                
+                if (result.value) {
+                    output.innerHTML = cJSON.print(result.value, { format: true });
+                } else {
+                    output.innerHTML = `<span class="error">解析错误: ${result.error.message}</span>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<span class="error">错误: ${error.message}</span>`;
+            }
+        }
+        
+        // 页面加载时运行初始示例
+        window.onload = function() {
+            formatExample();
+        };
+    </script>
+</body>
+</html>

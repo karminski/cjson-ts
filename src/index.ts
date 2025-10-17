@@ -328,3 +328,205 @@ export const DEFAULT_PRINT_OPTIONS: PrintOptions = {
   format: false,
   prebuffer: 0
 };
+
+// ============================================================================
+// Convenience Wrapper Functions for Browser/UMD Usage
+// ============================================================================
+
+import { ArrayOperations } from './core/array';
+import { ObjectOperations } from './core/object';
+import { JSONPointer } from './utils/pointer';
+import { JSONPatch, PatchErrorCode, PatchOperation } from './utils/patch';
+import { JSONMergePatch } from './utils/merge';
+
+// Array Operations
+export function addItemToArray(array: cJSON, item: cJSON): boolean {
+  return ArrayOperations.addItem(array, item);
+}
+
+export function getArraySize(array: cJSON): number {
+  return ArrayOperations.getSize(array);
+}
+
+export function getArrayItem(array: cJSON, index: number): cJSON | null {
+  return ArrayOperations.getItem(array, index);
+}
+
+export function detachItemFromArray(array: cJSON, index: number): cJSON | null {
+  return ArrayOperations.detachItem(array, index);
+}
+
+export function deleteItemFromArray(array: cJSON, index: number): void {
+  ArrayOperations.deleteItem(array, index);
+}
+
+export function insertItemInArray(array: cJSON, index: number, item: cJSON): boolean {
+  return ArrayOperations.insertItem(array, index, item);
+}
+
+export function replaceItemInArray(array: cJSON, index: number, item: cJSON): boolean {
+  return ArrayOperations.replaceItem(array, index, item);
+}
+
+// Object Operations
+export function addItemToObject(object: cJSON, name: string, item: cJSON): boolean {
+  return ObjectOperations.addItem(object, name, item);
+}
+
+export function getObjectItem(object: cJSON, name: string, caseSensitive: boolean = true): cJSON | null {
+  return ObjectOperations.getItem(object, name, caseSensitive);
+}
+
+export function hasObjectItem(object: cJSON, name: string): boolean {
+  return ObjectOperations.hasItem(object, name);
+}
+
+export function detachItemFromObject(object: cJSON, name: string, caseSensitive: boolean = true): cJSON | null {
+  return ObjectOperations.detachItem(object, name, caseSensitive);
+}
+
+export function deleteItemFromObject(object: cJSON, name: string, caseSensitive: boolean = true): void {
+  ObjectOperations.deleteItem(object, name, caseSensitive);
+}
+
+export function replaceItemInObject(object: cJSON, name: string, item: cJSON, caseSensitive: boolean = true): boolean {
+  return ObjectOperations.replaceItem(object, name, item, caseSensitive);
+}
+
+// JSON Pointer Operations
+export function getPointer(root: cJSON, pointer: string, caseSensitive: boolean = true): cJSON | null {
+  return JSONPointer.get(root, pointer, caseSensitive);
+}
+
+// JSON Patch Operations
+/**
+ * Apply JSON Patch operations to a document
+ * @param document - The document to patch
+ * @param patches - cJSON array of patch operations
+ * @returns Result object with success status, result document, and optional error message
+ */
+export function applyPatches(document: cJSON, patches: cJSON): { success: boolean; result: cJSON | null; error?: string } {
+  // Convert cJSON patches to PatchOperation[]
+  const operations: PatchOperation[] = [];
+  
+  if (!patches.isArray()) {
+    return { success: false, result: null, error: 'Patches must be an array' };
+  }
+  
+  let child = patches.child;
+  while (child) {
+    const op = toNative(child);
+    operations.push(op as PatchOperation);
+    child = child.next;
+  }
+  
+  // Apply patches
+  const result = JSONPatch.apply(document, operations);
+  
+  if (result === PatchErrorCode.Success) {
+    return { success: true, result: document };
+  } else {
+    return { success: false, result: null, error: `Patch failed with error code: ${result}` };
+  }
+}
+
+// JSON Merge Patch Operations
+export function applyMergePatch(document: cJSON, patch: cJSON): cJSON | null {
+  return JSONMergePatch.apply(document, patch);
+}
+
+/**
+ * Generate a JSON Patch representing the difference between two documents
+ * @param from - The source document
+ * @param to - The target document
+ * @param caseSensitive - Whether to perform case-sensitive comparison (default: true)
+ * @returns cJSON array of patch operations
+ * 
+ * @example
+ * ```typescript
+ * const before = parse('{"name": "John", "age": 30}');
+ * const after = parse('{"name": "John", "age": 31, "city": "NYC"}');
+ * if (before.value && after.value) {
+ *   const patch = createPatch(before.value, after.value);
+ *   console.log(print(patch, { format: true }));
+ * }
+ * ```
+ */
+export function createPatch(from: cJSON, to: cJSON, caseSensitive: boolean = true): cJSON | null {
+  const operations = JSONPatch.generate(from, to, caseSensitive);
+  
+  // Convert operations array to cJSON
+  const patchArray = createArray();
+  
+  for (const op of operations) {
+    const opObj = createObject();
+    
+    // Add 'op' field
+    const opField = createString(op.op);
+    if (opField) {
+      opField.string = 'op';
+      ObjectOperations.addItem(opObj, 'op', opField);
+    }
+    
+    // Add 'path' field
+    const pathField = createString(op.path);
+    if (pathField) {
+      pathField.string = 'path';
+      ObjectOperations.addItem(opObj, 'path', pathField);
+    }
+    
+    // Add 'value' field if present
+    if (op.value !== undefined) {
+      const valueNode = create(op.value);
+      if (valueNode) {
+        valueNode.string = 'value';
+        ObjectOperations.addItem(opObj, 'value', valueNode);
+      }
+    }
+    
+    // Add 'from' field if present
+    if (op.from !== undefined) {
+      const fromField = createString(op.from);
+      if (fromField) {
+        fromField.string = 'from';
+        ObjectOperations.addItem(opObj, 'from', fromField);
+      }
+    }
+    
+    ArrayOperations.addItem(patchArray, opObj);
+  }
+  
+  return patchArray;
+}
+
+/**
+ * Generate a JSON Merge Patch representing the difference between two documents
+ * @param from - The source document
+ * @param to - The target document
+ * @param caseSensitive - Whether to perform case-sensitive comparison (default: true)
+ * @returns cJSON object representing the merge patch
+ * 
+ * @example
+ * ```typescript
+ * const before = parse('{"name": "John", "age": 30, "city": "NYC"}');
+ * const after = parse('{"name": "John", "age": 31}');
+ * if (before.value && after.value) {
+ *   const patch = createMergePatch(before.value, after.value);
+ *   console.log(print(patch, { format: true }));
+ *   // Output: {"age": 31, "city": null}
+ * }
+ * ```
+ */
+export function createMergePatch(from: cJSON, to: cJSON, caseSensitive: boolean = true): cJSON | null {
+  return JSONMergePatch.generate(from, to, caseSensitive);
+}
+
+// Type Guard Aliases (shorter names for convenience)
+export { isObjectNode as isObject } from './utils/guards';
+export { isArrayNode as isArray } from './utils/guards';
+export { isStringNode as isString } from './utils/guards';
+export { isNumberNode as isNumber } from './utils/guards';
+export { isBoolNode as isBool } from './utils/guards';
+export { isTrueNode as isTrue } from './utils/guards';
+export { isFalseNode as isFalse } from './utils/guards';
+export { isNullNode as isNull } from './utils/guards';
